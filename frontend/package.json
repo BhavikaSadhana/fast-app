@@ -1,0 +1,8 @@
+{
+  "name": "placeholder-frontend",
+  "version": "0.0.1",
+  "scripts": {
+    "start": "serve static (this is a placeholder; nginx image serves files)"
+  },
+  "private": true
+}

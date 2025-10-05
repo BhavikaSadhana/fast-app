@@ -1,0 +1,107 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>FastAPI + Placeholder Frontend</title>
+  <style>
+    body{font-family: Arial, sans-serif; padding: 20px; max-width:600px; margin:auto}
+    input{display:block;margin:8px 0;padding:8px;width:100%}
+    .hidden{display:none}
+    nav{margin-bottom:16px}
+    button{padding:8px 12px}
+    #message{margin-top:12px;color:green}
+  </style>
+</head>
+<body>
+  <h2>Placeholder Frontend (Login / Register / Dashboard)</h2>
+  <nav>
+    <button onclick="show('login')">Login</button>
+    <button onclick="show('register')">Register</button>
+    <button onclick="show('dashboard')">Dashboard</button>
+  </nav>
+
+  <div id="register" class="hidden">
+    <h3>Register</h3>
+    <input id="r_username" placeholder="username"/>
+    <input id="r_password" type="password" placeholder="password"/>
+    <button onclick="register()">Register</button>
+    <div id="r_msg"></div>
+  </div>
+
+  <div id="login" class="hidden">
+    <h3>Login</h3>
+    <input id="l_username" placeholder="username"/>
+    <input id="l_password" type="password" placeholder="password"/>
+    <button onclick="login()">Login</button>
+    <div id="l_msg"></div>
+  </div>
+
+  <div id="dashboard" class="hidden">
+    <h3>Dashboard</h3>
+    <div id="dash_msg"></div>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <script>
+    const API = location.protocol + '//' + location.hostname + ':8000';
+
+    function show(id){
+      ['login','register','dashboard'].forEach(x=>document.getElementById(x).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      if(id==='dashboard') loadDashboard();
+    }
+
+    async function register(){
+      const username = document.getElementById('r_username').value;
+      const password = document.getElementById('r_password').value;
+      const res = await fetch(API + '/register', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({username, password})
+      });
+      const data = await res.json();
+      document.getElementById('r_msg').innerText = res.ok ? data.message : (data.detail || JSON.stringify(data));
+    }
+
+    async function login(){
+      const username = document.getElementById('l_username').value;
+      const password = document.getElementById('l_password').value;
+      const res = await fetch(API + '/login', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({username, password})
+      });
+      const data = await res.json();
+      if(res.ok && data.access_token){
+        localStorage.setItem('token', data.access_token);
+        document.getElementById('l_msg').innerText = 'Login successful';
+      } else {
+        document.getElementById('l_msg').innerText = data.detail || JSON.stringify(data);
+      }
+    }
+
+    async function loadDashboard(){
+      const token = localStorage.getItem('token');
+      if(!token){ document.getElementById('dash_msg').innerText = 'Not logged in'; return; }
+      const res = await fetch(API + '/dashboard', {
+        method: 'GET',
+        headers: {'Authorization': 'Bearer ' + token}
+      });
+      const data = await res.json();
+      if(res.ok){
+        document.getElementById('dash_msg').innerText = data.message;
+      } else {
+        document.getElementById('dash_msg').innerText = data.detail || JSON.stringify(data);
+      }
+    }
+
+    function logout(){
+      localStorage.removeItem('token');
+      show('login');
+    }
+
+    // default view
+    show('login');
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+backend:
+  image: your-repo/fastapi-backend:latest
+  port: 8000
+
+frontend:
+  image: your-repo/angular-frontend-placeholder:latest
+  port: 80
